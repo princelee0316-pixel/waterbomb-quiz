@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#667eea">
+    <title>워터밤 220개 문제</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .app {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 30px;
+        }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { font-size: 24px; color: #333; margin-bottom: 5px; }
+        .header p { font-size: 14px; color: #999; }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat { background: #f5f5f5; padding: 15px; border-radius: 10px; text-align: center; }
+        .stat-v { font-size: 26px; font-weight: bold; color: #667eea; margin-bottom: 5px; }
+        .stat-l { font-size: 12px; color: #999; }
+        .bar { height: 8px; background: #e0e0e0; border-radius: 10px; overflow: hidden; margin: 20px 0; }
+        .bar-fill { height: 100%; background: linear-gradient(90deg, #667eea, #764ba2); width: 0%; transition: width 0.3s; }
+        .tag { display: inline-block; background: #667eea; color: white; padding: 6px 12px; border-radius: 15px; font-size: 11px; font-weight: bold; margin-bottom: 15px; }
+        .qtext { background: #fafafa; padding: 15px; margin-bottom: 20px; border-radius: 8px; font-size: 15px; color: #333; line-height: 1.6; }
+        .options { margin: 15px 0; }
+        .opt {
+            background: white;
+            border: 2px solid #ddd;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        .opt:hover { border-color: #667eea; background: #f0f4ff; }
+        .opt.selected { border-color: #667eea; background: #e7f3ff; font-weight: bold; }
+        .opt.correct { border-color: #28a745; background: #d4edda; }
+        .opt.wrong { border-color: #dc3545; background: #f8d7da; }
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        .btn-ok { background: #667eea; color: white; }
+        .btn-ok:hover { background: #5568d3; }
+        .btn-ok:disabled { background: #ccc; cursor: not-allowed; }
+        .btn-nxt { background: #764ba2; color: white; display: none; }
+        .msg { 
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 8px;
+            display: none;
+            font-weight: bold;
+            text-align: center;
+        }
+        .msg.ok { background: #d4edda; color: #155724; }
+        .msg.ng { background: #f8d7da; color: #721c24; }
+        .rst { background: #e74c3c; color: white; margin-top: 20px; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 999; }
+        .modal.on { display: flex; }
+        .modal-c { background: white; padding: 40px; border-radius: 15px; text-align: center; max-width: 400px; }
+        .modal-c h2 { font-size: 28px; margin-bottom: 20px; }
+        .modal-c .ms { font-size: 18px; color: #667eea; font-weight: bold; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="header">
+            <h1>💼 워터밤 브라질 2027</h1>
+            <p>220개 문제 - 기본 정의</p>
+        </div>
+        
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-v" id="cn">1</div>
+                <div class="stat-l">문제</div>
+            </div>
+            <div class="stat">
+                <div class="stat-v" id="cr">0</div>
+                <div class="stat-l">정답</div>
+            </div>
+            <div class="stat">
+                <div class="stat-v" id="ac">0%</div>
+                <div class="stat-l">정확도</div>
+            </div>
+        </div>
+        
+        <div class="bar"><div class="bar-fill" id="pb"></div></div>
+        
+        <div class="tag" id="tg">용어</div>
+        <div class="qtext" id="qt"></div>
+        
+        <div class="options" id="opts"></div>
+        
+        <button class="btn btn-ok" id="chk" onclick="chk()">확인</button>
+        <button class="btn btn-nxt" id="bn" onclick="nxt()">다음 →</button>
+        
+        <div class="msg" id="ms"></div>
+        
+        <button class="btn rst" onclick="rst()">초기화</button>
+    </div>
+    
+    <div class="modal" id="md">
+        <div class="modal-c">
+            <h2>🎉 완료!</h2>
+            <div class="ms">정답: <span id="fc">0</span>개</div>
+            <div class="ms">정확도: <span id="fa">0</span>%</div>
+            <button class="btn rst" onclick="rst()" style="width:100%;margin:20px 0 0 0;">다시 시작</button>
+        </div>
+    </div>
+
+    <script>
+        const qs = [
+            // IP 정의 10개
+            {c:"용어",q:"IP는 무엇인가?",opts:["IP / Intellectual Property (아이피/인텔렉추얼 프로퍼티)","CapEx / Capital Expenditure (캐펙스/캐피탈 익스펜디처)","OpEx / Operating Expense (옵엑스/오퍼레이팅 익스펜스)","ROI / Return on Investment (알오아이/리턴 온 인베스트먼트)"],a:0},
+            {c:"용어",q:"IP 커머스는 무엇인가?",opts:["IP를 활용해 모든 수익원을 창출하는 전략","단순한 이벤트 개최","고객 모집","마케팅 방법"],a:0},
+            {c:"용어",q:"IR Deck이란 무엇인가?",opts:["IR Deck / Investor Relations Deck (아이알 덱/인베스터 릴레이션스 덱)","사업 계획서","일정 표","조직도"],a:0},
+            {c:"용어",q:"Unit Economics는 무엇인가?",opts:["Unit Economics (유닛 이코노믹스) - 고객 1명의 수익성 분석","총 수익","비용 구조","가격 책정"],a:0},
+            {c:"용어",q:"CapEx는 무엇인가?",opts:["CapEx / Capital Expenditure (캐펙스/캐피탈 익스펜디처) - 초기 대규모 투자","월급","광고비","반복 비용"],a:0},
+            {c:"용어",q:"OpEx는 무엇인가?",opts:["OpEx / Operating Expense (옵엑스/오퍼레이팅 익스펜스) - 반복되는 운영 비용","초기 투자","건설비","장기 계약"],a:0},
+            {c:"용어",q:"Territory는 무엇인가?",opts:["Territory (테리토리) - IP를 사용할 수 있는 배타적 지역","국가","시간대","계절"],a:0},
+            {c:"용어",q:"MG는 무엇인가?",opts:["MG / Minimum Guarantee (엠지/미니멈 개런티) - 아티스트에게 보장하는 최저 출연료","평균 임금","위험금","보험료"],a:0},
+            {c:"용어",q:"RS는 무엇인가?",opts:["RS / Revenue Share (알에스/레버뉴 셰어) - 현장 수익을 나누는 비율","고정료","수수료","임대료"],a:0},
+            {c:"용어",q:"Tiered Ticketing은 무엇인가?",opts:["Tiered Ticketing (티어드 티켓팅) - 시간대별로 가격을 점진적으로 올리는 전략","할인 정책","멤버십","고정 가격"],a:0},
+            
+            // 운영 용어 10개
+            {c:"용어",q:"BEP는 무엇인가?",opts:["BEP / Break-even Point (비이피/브레이크이븐 포인트) - 손익분기점","최대 수익","최소 손실","평면"],a:0},
+            {c:"용어",q:"ROAS는 무엇인가?",opts:["ROAS / Return on Ad Spend (로아스/리턴 온 애드 스펜드) - 광고 효율","광고비","순이익","클릭수"],a:0},
+            {c:"용어",q:"CAC는 무엇인가?",opts:["CAC / Customer Acquisition Cost (씨에이씨/커스터머 어퀴지션 코스트) - 고객 확보 비용","고객 가치","생애 가치","충성도"],a:0},
+            {c:"용어",q:"Site Map은 무엇인가?",opts:["Site Map (사이트 맵) - 행사장 영역 위치 도면","일정표","인원도","구조도"],a:0},
+            {c:"용어",q:"Load-in은 무엇인가?",opts:["Load-in (로드인) - 행사 전 무대, 음향, 조명 등을 반입하고 설치","철거","점검","테스트"],a:0},
+            {c:"용어",q:"Load-out은 무엇인가?",opts:["Load-out (로드아웃) - 행사 후 모든 장비를 철거하고 반출","설치","점검","테스트"],a:0},
+            {c:"용어",q:"Cue Sheet는 무엇인가?",opts:["Cue Sheet (큐 시트) - 시간 단위로 음악, 워터, 아티스트를 기재한 진행 대본","일정표","목록","지도"],a:0},
+            {c:"용어",q:"Run-through는 무엇인가?",opts:["Run-through (런스루) - 행사 당일 전 모든 기술을 테스트하는 리허설","기술 점검","음향 테스트","간단 확인"],a:0},
+            {c:"용어",q:"SFX는 무엇인가?",opts:["SFX / Special Effects (에스에프엑스/스페셜 이펙트) - 워터, 불꽃, 조명 등 시각 효과","음향","무대","기술"],a:0},
+            {c:"용어",q:"Ancillary Revenue는 무엇인가?",opts:["Ancillary Revenue (앤실러리 레버뉴) - 티켓 외 F&B, VIP, MD 등 부가 수익","티켓만","마케팅","스폰서"],a:0},
+
+            // P&L 개념 10개
+            {c:"P&L",q:"Gross Revenue는 무엇인가?",opts:["Gross Revenue (그로스 레버뉴) - 수수료 전 모든 판매 총매출","순수익","비용","이익"],a:0},
+            {c:"P&L",q:"Net Revenue는 무엇인가?",opts:["Net Revenue (넷 레버뉴) - 수수료와 세금 제외한 실제 수령 금액","총매출","비용","순이익"],a:0},
+            {c:"P&L",q:"COGS는 무엇인가?",opts:["COGS / Cost of Goods Sold (씨오지에스/코스트 오브 굿즈 솔드) - 상품 원가","인건비","광고비","보험"],a:0},
+            {c:"P&L",q:"Gross Profit은 무엇인가?",opts:["Gross Profit (그로스 프로핏) - Net Revenue에서 COGS를 뺀 이익","순이익","영업이익","손실"],a:0},
+            {c:"P&L",q:"Operating Expenses는 무엇인가?",opts:["Operating Expenses (오퍼레이팅 익스펜세스) - 아티스트비, 인건비, 마케팅 등 운영 비용","상품원가","세금","배당"],a:0},
+            {c:"P&L",q:"EBITDA는 무엇인가?",opts:["EBITDA (이비타다) - 이자, 세금, 감가상각 전 영업이익","순이익","비용","매출"],a:0},
+            {c:"P&L",q:"Net Profit은 무엇인가?",opts:["Net Profit (넷 프로핏) - 모든 비용 후 최종 이익","총매출","영업이익","손실"],a:0},
+            {c:"P&L",q:"Profit Margin은 무엇인가?",opts:["Profit Margin (프로핏 마진) - 순이익 / 총매출 × 100%","순이익 금액","매출 비율","기간"],a:0},
+            {c:"P&L",q:"VAT는 무엇인가?",opts:["VAT / Value Added Tax (브이에이티/벨류 애디드 택스) - 부가가치세","소득세","관세","수수료"],a:0},
+            {c:"P&L",q:"Tax는 무엇인가?",opts:["Tax (택스) - 정부에 납부하는 세금","비용","수수료","보험료"],a:0},
+
+            // KPI 개념 10개
+            {c:"KPI",q:"KPI는 무엇인가?",opts:["KPI / Key Performance Indicator (케이피아이/키 퍼포먼스 인디케이터) - 목표 달성을 측정하는 핵심 지표","비용","일정","기록"],a:0},
+            {c:"KPI",q:"Ticket Sell Rate는 무엇인가?",opts:["Ticket Sell Rate (티켓 셀 레이트) - 목표 티켓 판매량 대비 실제 판매 비율","매출","참석자","기간"],a:0},
+            {c:"KPI",q:"Conversion Rate는 무엇인가?",opts:["Conversion Rate (컨버전 레이트) - 광고 노출 중 구매한 비율","클릭 비율","조회 비율","기간"],a:0},
+            {c:"KPI",q:"LTV는 무엇인가?",opts:["LTV / Lifetime Value (엘티브이/라이프타임 벨류) - 고객이 평생 가져다줄 총 수익","단기 매출","개인 가치","예측"],a:0},
+            {c:"KPI",q:"ROI는 무엇인가?",opts:["ROI / Return on Investment (알오아이/리턴 온 인베스트먼트) - 투자 수익률","순이익","투자금","기간"],a:0},
+            {c:"KPI",q:"Break-even Attendance는 무엇인가?",opts:["Break-even Attendance (브레이크이븐 어텐던스) - 손익분기점 관객 수","최대 용량","목표 관객","변동"],a:0},
+            {c:"KPI",q:"Payback Period는 무엇인가?",opts:["Payback Period (페이백 피어리어드) - 투자금을 회수하는 기간","이익 시점","비용 회수","예측"],a:0},
+            {c:"KPI",q:"MoIC는 무엇인가?",opts:["MoIC / Multiple on Invested Capital (모아이씨/멀티플 온 인베스티드 캐피탈) - 투자금 대비 회수 배수","기간","비율","예측"],a:0},
+            {c:"KPI",q:"ARPU는 무엇인가?",opts:["ARPU / Average Revenue Per User (에이알피유/애버리지 레버뉴 퍼 유저) - 고객당 평균 수익","총 수익","이익","비용"],a:0},
+            {c:"KPI",q:"Attendance는 무엇인가?",opts:["Attendance (어텐던스) - 행사 참석 관객 수","티켓 판매","예약","좌석"],a:0},
+
+            // 재무 지표 10개
+            {c:"용어",q:"Margin은 무엇인가?",opts:["Margin (마진) - 비용 대비 이익 비율","순수익","총 비용","변동"],a:0},
+            {c:"용어",q:"Forecast는 무엇인가?",opts:["Forecast (포캐스트) - 미래 수익/비용 예측","기록","분석","리포트"],a:0},
+            {c:"용어",q:"Budget은 무엇인가?",opts:["Budget (버짓) - 미리 책정한 비용 한도","실제 비용","수익","이익"],a:0},
+            {c:"용어",q:"Actual은 무엇인가?",opts:["Actual (액추얼) - 실제 발생한 수치","예상","계획","변동"],a:0},
+            {c:"용어",q:"Variance는 무엇인가?",opts:["Variance (베리언스) - 예상과 실제의 차이","비율","추세","변화"],a:0},
+            {c:"용어",q:"Fixed Cost는 무엇인가?",opts:["Fixed Cost (픽스드 코스트) - 고정비 (변하지 않는 비용)","변동비","총비용","이익"],a:0},
+            {c:"용어",q:"Variable Cost는 무엇인가?",opts:["Variable Cost (베리어블 코스트) - 변동비 (판매량에 따라 변하는 비용)","고정비","총비용","이익"],a:0},
+            {c:"용어",q:"Depreciation은 무엇인가?",opts:["Depreciation (디프리시에이션) - 감가상각 (자산 가치 감소)","이익","비용","수익"],a:0},
+            {c:"용어",q:"Amortization은 무엇인가?",opts:["Amortization (어모타이제이션) - 무형자산 상각","유형자산","이익","수익"],a:0},
+            {c:"용어",q:"Breakeven은 무엇인가?",opts:["Breakeven (브레이크이븐) - 손익분기점 (이익 0)","최대 이익","최소 손실","변동"],a:0},
+
+            // 마케팅 용어 10개
+            {c:"용어",q:"CPA는 무엇인가?",opts:["CPA / Cost Per Acquisition (씨피에이/코스트 퍼 어퀴지션) - 고객당 획득 비용","클릭 비용","노출 비용","판매 비용"],a:0},
+            {c:"용어",q:"CPL은 무엇인가?",opts:["CPL / Cost Per Lead (씨피엘/코스트 퍼 리드) - 리드당 비용","클릭 비용","노출 비용","획득 비용"],a:0},
+            {c:"용어",q:"CPC는 무엇인가?",opts:["CPC / Cost Per Click (씨피씨/코스트 퍼 클릭) - 클릭당 비용","노출 비용","획득 비용","판매 비용"],a:0},
+            {c:"용어",q:"CPM은 무엇인가?",opts:["CPM / Cost Per Mille (씨피엠/코스트 퍼 밀) - 1000회 노출당 비용","클릭 비용","획득 비용","판매 비용"],a:0},
+            {c:"용어",q:"Impressions는 무엇인가?",opts:["Impressions (임프레션즈) - 광고 노출 횟수","클릭 수","구매 수","방문 수"],a:0},
+            {c:"용어",q:"Click은 무엇인가?",opts:["Click (클릭) - 광고 클릭 횟수","노출 수","구매 수","방문 수"],a:0},
+            {c:"용어",q:"Reach는 무엇인가?",opts:["Reach (리치) - 광고에 도달한 순 이용자 수","노출 수","클릭 수","구매 수"],a:0},
+            {c:"용어",q:"Engagement는 무엇인가?",opts:["Engagement (엔게이지먼트) - 사용자 상호작용 (좋아요, 댓글, 공유)","노출","클릭","판매"],a:0},
+            {c:"용어",q:"Funnel은 무엇인가?",opts:["Funnel (퍼널) - 마케팅 단계 (인지→관심→검토→구매)","노출","클릭","구조"],a:0},
+            {c:"용어",q:"Conversion은 무엇인가?",opts:["Conversion (컨버전) - 전환 (방문→구매)","클릭","인상","배치"],a:0},
+
+            // 매출 관련 용어 10개
+            {c:"용어",q:"Revenue는 무엇인가?",opts:["Revenue (레버뉴) - 수익 / 매출","비용","이익","손실"],a:0},
+            {c:"용어",q:"Sales는 무엇인가?",opts:["Sales (세일즈) - 판매 / 판매량","비용","이익","손실"],a:0},
+            {c:"용어",q:"Income은 무엇인가?",opts:["Income (인컴) - 소득 / 수익","비용","지출","손실"],a:0},
+            {c:"용어",q:"Profit은 무엇인가?",opts:["Profit (프로핏) - 이익 (수익 - 비용)","비용","수익","손실"],a:0},
+            {c:"용어",q:"Loss는 무엇인가?",opts:["Loss (로스) - 손실 (비용 > 수익)","이익","비용","수익"],a:0},
+            {c:"용어",q:"Discount는 무엇인가?",opts:["Discount (디스카운트) - 할인","증가","부과","수수료"],a:0},
+            {c:"용어",q:"Refund는 무엇인가?",opts:["Refund (리펀드) - 환불","결제","선금","수수료"],a:0},
+            {c:"용어",q:"Commission은 무엇인가?",opts:["Commission (커미션) - 수수료 / 중개료","이익","비용","부과"],a:0},
+            {c:"용어",q:"Fee는 무엇인가?",opts:["Fee (피) - 수수료 / 요금","이익","할인","선금"],a:0},
+            {c:"용어",q:"Markup은 무엇인가?",opts:["Markup (마크업) - 원가 대비 판매가 인상률","이익","할인","환율"],a:0},
+
+            // 시간/일정 관련 10개
+            {c:"용어",q:"Deadline은 무엇인가?",opts:["Deadline (데드라인) - 마감 기한","시작일","기간","예약"],a:0},
+            {c:"용어",q:"Timeline은 무엇인가?",opts:["Timeline (타임라인) - 시간 흐름 / 일정 표","마감","기한","일정"],a:0},
+            {c:"용어",q:"Schedule은 무엇인가?",opts:["Schedule (스케줄) - 일정표 / 시간표","마감","타이밍","예약"],a:0},
+            {c:"용어",q:"Duration은 무엇인가?",opts:["Duration (듀레이션) - 지속 시간 / 기간","시작","종료","예약"],a:0},
+            {c:"용어",q:"Frequency는 무엇인가?",opts:["Frequency (프리퀀시) - 빈도 / 반복 횟수","기간","예약","타이밍"],a:0},
+            {c:"용어",q:"Interval은 무엇인가?",opts:["Interval (인터벌) - 간격 / 시간 사이","기간","빈도","예약"],a:0},
+            {c:"용어",q:"Milestone은 무엇인가?",opts:["Milestone (마일스톤) - 중요한 목표 / 단계","일정","기한","예약"],a:0},
+            {c:"용어",q:"Phase는 무엇인가?",opts:["Phase (페이즈) - 단계 / 시기","마감","기한","예약"],a:0},
+            {c:"용어",q:"Quarter는 무엇인가?",opts:["Quarter (쿼터) - 분기 (3개월)","월","연도","주"],a:0},
+            {c:"용어",q:"Fiscal Year는 무엇인가?",opts:["Fiscal Year (피스컬 이어) - 회계 연도","달력연도","분기","월"],a:0},
+
+            // 고객 관련 용어 10개
+            {c:"용어",q:"Customer는 무엇인가?",opts:["Customer (커스터머) - 고객","사용자","방문자","구독자"],a:0},
+            {c:"용어",q:"User는 무엇인가?",opts:["User (유저) - 사용자","고객","구독자","관객"],a:0},
+            {c:"용어",q:"Segment는 무엇인가?",opts:["Segment (세그먼트) - 고객 분류 / 구간","그룹","카테고리","등급"],a:0},
+            {c:"용어",q:"Cohort는 무엇인가?",opts:["Cohort (코호트) - 같은 시기의 고객 그룹","세그먼트","구간","카테고리"],a:0},
+            {c:"용어",q:"Churn은 무엇인가?",opts:["Churn (처른) - 고객 이탈 / 취소율","성장","유지","증가"],a:0},
+            {c:"용어",q:"Retention은 무엇인가?",opts:["Retention (리텐션) - 고객 유지율","이탈율","성장","획득"],a:0},
+            {c:"용어",q:"Loyalty는 무엇인가?",opts:["Loyalty (로열티) - 고객 충성도","이탈","이동","이탈율"],a:0},
+            {c:"용어",q:"Satisfaction은 무엇인가?",opts:["Satisfaction (새티스팩션) - 고객 만족도","이탈","불만","평점"],a:0},
+            {c:"용어",q:"Feedback는 무엇인가?",opts:["Feedback (피드백) - 고객 의견 / 피드백","평가","리뷰","조사"],a:0},
+            {c:"용어",q:"Survey는 무엇인가?",opts:["Survey (서베이) - 설문조사","리뷰","평가","인터뷰"],a:0},
+
+            // 데이터 관련 용어 10개
+            {c:"용어",q:"Data는 무엇인가?",opts:["Data (데이터) - 정보 / 자료","통계","분석","리포트"],a:0},
+            {c:"용어",q:"Analytics는 무엇인가?",opts:["Analytics (애널리틱스) - 분석","데이터","통계","리포트"],a:0},
+            {c:"용어",q:"Metric은 무엇인가?",opts:["Metric (메트릭) - 측정 단위 / 지표","데이터","통계","분석"],a:0},
+            {c:"용어",q:"Dashboard는 무엇인가?",opts:["Dashboard (대시보드) - 주요 지표 한눈에 보기","리포트","분석","그래프"],a:0},
+            {c:"용어",q:"Report는 무엇인가?",opts:["Report (리포트) - 보고서 / 현황 리포트","데이터","분석","대시보드"],a:0},
+            {c:"용어",q:"Trend는 무엇인가?",opts:["Trend (트렌드) - 추이 / 경향","데이터","변화","방향"],a:0},
+            {c:"용어",q:"Pattern은 무엇인가?",opts:["Pattern (패턴) - 패턴 / 반복되는 형태","추이","경향","변화"],a:0},
+            {c:"용어",q:"Insight는 무엇인가?",opts:["Insight (인사이트) - 통찰 / 핵심 발견","분석","데이터","리포트"],a:0},
+            {c:"용어",q:"Benchmark는 무엇인가?",opts:["Benchmark (벤치마크) - 비교 기준","표준","목표","평가"],a:0},
+            {c:"용어",q:"Comparison은 무엇인가?",opts:["Comparison (컴페어리즌) - 비교","분석","평가","벤치마크"],a:0},
+
+            // 계약 관련 용어 10개
+            {c:"용어",q:"Contract는 무엇인가?",opts:["Contract (컨트랙트) - 계약서","협약","약정","합의"],a:0},
+            {c:"용어",q:"Agreement는 무엇인가?",opts:["Agreement (어그리먼트) - 합의 / 동의","계약","협약","약정"],a:0},
+            {c:"용어",q:"Terms는 무엇인가?",opts:["Terms (텀즈) - 조건 / 약관","조항","내용","규정"],a:0},
+            {c:"용어",q:"Clause는 무엇인가?",opts:["Clause (클로즈) - 조항 / 규정","항목","내용","조건"],a:0},
+            {c:"용어",q:"Liability는 무엇인가?",opts:["Liability (라이어빌리티) - 책임 / 부채","의무","권리","손실"],a:0},
+            {c:"용어",q:"Indemnity는 무엇인가?",opts:["Indemnity (인데미니티) - 손해배상","보상","배상","책임"],a:0},
+            {c:"용어",q:"Insurance는 무엇인가?",opts:["Insurance (인슈어런스) - 보험","보상","배상","담보"],a:0},
+            {c:"용어",q:"Penalty는 무엇인가?",opts:["Penalty (페널티) - 위약금 / 벌금","배상","손해배상","책임"],a:0},
+            {c:"용어",q:"Enforcement는 무엇인가?",opts:["Enforcement (엔포스먼트) - 집행 / 실행","이행","준수","계약"],a:0},
+            {c:"용어",q:"Obligation은 무엇인가?",opts:["Obligation (오블리게이션) - 의무 / 책임","권리","혜택","조건"],a:0},
+
+            // 리스크/안전 관련 10개
+            {c:"용어",q:"Risk는 무엇인가?",opts:["Risk (리스크) - 위험 / 리스크","위협","문제","손실"],a:0},
+            {c:"용어",q:"Safety는 무엇인가?",opts:["Safety (세이프티) - 안전","보안","보호","예방"],a:0},
+            {c:"용어",q:"Security는 무엇인가?",opts:["Security (시큐리티) - 보안 / 안보","안전","보호","통제"],a:0},
+            {c:"용어",q:"Compliance는 무엇인가?",opts:["Compliance (컴플라이언스) - 준법 / 규정 준수","규칙","법규","의무"],a:0},
+            {c:"용어",q:"Audit는 무엇인가?",opts:["Audit (오디트) - 감시 / 감사","검사","검토","조사"],a:0},
+            {c:"용어",q:"Control은 무엇인가?",opts:["Control (컨트롤) - 통제 / 제어","관리","감시","규제"],a:0},
+            {c:"용어",q:"Mitigation은 무엇인가?",opts:["Mitigation (미티게이션) - 위험 완화","예방","방지","대응"],a:0},
+            {c:"용어",q:"Contingency는 무엇인가?",opts:["Contingency (컨틴전시) - 만약의 사태 / 비상계획","대응","예방","백업"],a:0},
+            {c:"용어",q:"Scenario는 무엇인가?",opts:["Scenario (시나리오) - 상황 시뮬레이션","계획","경우","상황"],a:0},
+            {c:"용어",q:"Simulation은 무엇인가?",opts:["Simulation (시뮬레이션) - 시뮬레이션 / 모의","시나리오","테스트","연습"],a:0},
+        ];
+
+        let idx=0, tot=0, cor=0, shf=[], sel=-1;
+
+        function shuffle(arr) {
+            let a = [...arr];
+            for(let i=a.length-1; i>0; i--) {
+                let j = Math.floor(Math.random()*(i+1));
+                [a[i],a[j]] = [a[j],a[i]];
+            }
+            return a;
+        }
+
+        function ld() {
+            if(idx>=shf.length) {
+                document.getElementById('md').classList.add('on');
+                document.getElementById('fc').textContent=cor;
+                document.getElementById('fa').textContent=tot>0?Math.round(cor/tot*100):0;
+                return;
+            }
+            const q=shf[idx];
+            document.getElementById('cn').textContent=idx+1;
+            document.getElementById('qt').textContent=q.q;
+            document.getElementById('tg').textContent=q.c;
+            
+            let opts = [...q.opts];
+            let shuffledOpts = [];
+            let correctIndex = 0;
+            
+            let positions = [0,1,2,3];
+            positions = positions.sort(()=>Math.random()-0.5);
+            
+            for(let i=0; i<4; i++) {
+                if(positions[i]===0) {
+                    shuffledOpts[i] = opts[0];
+                    correctIndex = i;
+                } else {
+                    shuffledOpts[i] = opts[positions[i]];
+                }
+            }
+            
+            let html='';
+            shuffledOpts.forEach((opt,i)=>{
+                html+=`<div class="opt" onclick="sel_opt(${i})" id="opt${i}">${String.fromCharCode(65+i)}) ${opt}</div>`;
+            });
+            document.getElementById('opts').innerHTML=html;
+            
+            shf[idx].correctIdx = correctIndex;
+            
+            sel=-1;
+            document.getElementById('ms').style.display='none';
+            document.getElementById('chk').disabled=false;
+            document.getElementById('chk').style.display='block';
+            document.getElementById('bn').style.display='none';
+            const p=(idx/shf.length)*100;
+            document.getElementById('pb').style.width=p+'%';
+            const a=tot>0?Math.round(cor/tot*100):0;
+            document.getElementById('ac').textContent=a+'%';
+        }
+
+        function sel_opt(i) {
+            if(document.getElementById('chk').disabled) return;
+            document.querySelectorAll('.opt').forEach(el=>el.classList.remove('selected'));
+            document.getElementById('opt'+i).classList.add('selected');
+            sel=i;
+        }
+
+        function chk() {
+            if(sel===-1) {
+                alert('선택지를 골라주세요');
+                return;
+            }
+            const ok=sel===shf[idx].correctIdx;
+            tot++;
+            if(ok) cor++;
+            
+            document.querySelectorAll('.opt').forEach((el,i)=>{
+                el.classList.remove('selected');
+                if(i===shf[idx].correctIdx) el.classList.add('correct');
+                else if(i===sel) el.classList.add('wrong');
+            });
+            
+            const ms=document.getElementById('ms');
+            ms.className='msg '+(ok?'ok':'ng');
+            ms.textContent=ok?'✅ 정답!':'❌ 틀렸습니다';
+            ms.style.display='block';
+            
+            document.getElementById('chk').style.display='none';
+            document.getElementById('bn').style.display='block';
+            document.getElementById('chk').disabled=true;
+            
+            const p=(idx/shf.length)*100;
+            document.getElementById('pb').style.width=p+'%';
+            const a=tot>0?Math.round(cor/tot*100):0;
+            document.getElementById('ac').textContent=a+'%';
+            document.getElementById('cr').textContent=cor;
+        }
+
+        function nxt() {
+            idx++;
+            ld();
+        }
+
+        function rst() {
+            document.getElementById('md').classList.remove('on');
+            idx=tot=cor=0;
+            sel=-1;
+            shf=shuffle(qs);
+            ld();
+        }
+
+        shf=shuffle(qs);
+        ld();
+    </script>
+</body>
+</html>
